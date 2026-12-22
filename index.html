@@ -6,6 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0b0708">
+  <meta name="apple-mobile-web-app-title" content="Hellgate">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <title>Vishi &amp; Mira I: Hellgate</title>
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0708; overflow: hidden;
@@ -17,19 +22,83 @@
     #loader p { margin: 0 0 20px; opacity: .7; font-weight: 400; }
     #bar { width: min(60vw, 420px); height: 6px; background: #2a1a1a; border-radius: 3px; overflow: hidden; }
     #fill { width: 0; height: 100%; background: linear-gradient(90deg, #c8321e, #ff9a3c); transition: width .15s; }
-    #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center;
-      background: #0b0708; color: #f3e6d0; font: 600 18px/1.5 system-ui, sans-serif; padding: 24px; z-index: 10; }
-    @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+    .fs-icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    /* corner button: always there while the page is not full screen */
+    #fs { position: fixed; left: 14px; bottom: 14px; z-index: 5; display: none; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
+      border: 1px solid rgba(243,230,208,.35); border-radius: 22px; background: rgba(11,7,8,.72); color: #f3e6d0; font: 600 15px system-ui, sans-serif; cursor: pointer; opacity: .8; }
+    #fs:hover, #fs:focus-visible { opacity: 1; border-color: #ff7a3c; }
+    #fs .fs-icon { font-size: 18px; }
+    /* phones: icon only, in the free strip between the stick and the attack buttons */
+    @media (pointer: coarse) { #fs { left: 64%; bottom: 6px; width: 44px; padding: 0; justify-content: center; } #fs span { display: none; } }
+    /* start / rotate panel on phones */
+    #gate { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+      background: #0b0708; color: #f3e6d0; font: 400 16px/1.5 system-ui, sans-serif; padding: 24px; z-index: 10; }
+    #gate-go { display: inline-flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 34px; border: 0; border-radius: 32px; background: #ff7a3c; color: #1a0c08; font: 700 22px system-ui, sans-serif; }
+    #gate-go .fs-icon { font-size: 28px; }
+    #gate-skip { min-height: 44px; padding: 0 18px; border: 0; background: none; color: #f3e6d0; opacity: .75; font: 400 15px system-ui, sans-serif; text-decoration: underline; }
+    #gate p { margin: 0; max-width: 34em; }
+    #gate .land { display: none; }
+    @media (orientation: landscape) { #gate .port { display: none; } #gate .land { display: block; } }
+    body.ios #gate-go { display: none; }
+    body:not(.ios) #gate .ios-only { display: none; }
     #error { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px; background: #7a1010; color: #fff; font: 14px system-ui; display: none; z-index: 11; }
   </style>
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="loader"><h1>Vishi &amp; Mira I: Hellgate</h1><p>Hellgate açılıyor…</p><div id="bar"><div id="fill"></div></div></div>
-  <div id="rotate">Oynamak için cihazını yatay çevir ↻</div>
+  <button id="fs" type="button" aria-label="Tam ekran oyna"><svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tam ekran oyna</span></button>
+  <div id="gate">
+    <button id="gate-go" type="button"><svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tam ekran oyna</button>
+    <p class="port">Oynamak için telefonunu yatay çevir ↻</p>
+    <p class="ios-only">iPhone'da adres çubuğu olmadan oynamak için: tarayıcının <b>Paylaş</b> menüsünden <b>Ana Ekrana Ekle</b>'yi seç ve oyunu oradaki simgeden aç.</p>
+    <button id="gate-skip" class="land" type="button">Tarayıcı çubuğuyla devam et</button>
+  </div>
   <div id="error"></div>
   <script>
     var canvas = document.querySelector("#unity-canvas");
+
+    // ---- full screen: browsers only allow it from a tap or click, so rotating the phone shows the panel
+    // and that one tap hides the browser bars and locks landscape. iPhone browsers have no page full screen:
+    // there the panel explains "Add to Home Screen", which opens the game without any browser bar.
+    (function () {
+      var root = document.documentElement, fsBtn = document.querySelector("#fs"), gate = document.querySelector("#gate");
+      var request = root.requestFullscreen || root.webkitRequestFullscreen;
+      var phone = matchMedia("(pointer: coarse)").matches;
+      var installed = navigator.standalone === true || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+      var skipped = false;
+      if (!request) document.body.classList.add("ios");
+
+      function active() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function refresh() {
+        var full = installed || active(), portrait = matchMedia("(orientation: portrait)").matches;
+        fsBtn.style.display = full || !request && !phone ? "none" : "flex";
+        gate.style.display = phone && (portrait || !full && !skipped) ? "flex" : "none";
+        document.querySelector("#gate-go").style.display = full ? "none" : "";
+        document.querySelector("#gate .ios-only").style.display = full ? "none" : "";
+      }
+      function lockLandscape() {
+        try { screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+      }
+      function enter() {
+        fsBtn.blur();
+        if (!request) { skipped = false; refresh(); return; }
+        Promise.resolve(request.call(root, { navigationUI: "hide" })).then(lockLandscape).catch(function () { skipped = true; refresh(); });
+        canvas.focus();
+      }
+      fsBtn.addEventListener("click", enter);
+      document.querySelector("#gate-go").addEventListener("click", enter);
+      document.querySelector("#gate-skip").addEventListener("click", function () { skipped = true; refresh(); canvas.focus(); });
+      ["fullscreenchange", "webkitfullscreenchange"].forEach(function (e) {
+        document.addEventListener(e, function () { if (!active()) skipped = true; refresh(); });
+      });
+      matchMedia("(orientation: portrait)").addEventListener("change", function (e) {
+        if (e.matches) skipped = false; // turning the phone again offers full screen again
+        refresh();
+      });
+      refresh();
+    })();
+
     var buildUrl = "Build";
     var config = {
       arguments: [],
