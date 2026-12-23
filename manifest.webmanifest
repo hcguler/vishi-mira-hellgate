@@ -1,7 +1,7 @@
 {
   "name": "Vishi & Mira I: Hellgate",
   "short_name": "Hellgate",
-  "lang": "tr",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

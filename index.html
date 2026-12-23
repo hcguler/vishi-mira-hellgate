@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover">
@@ -46,13 +46,13 @@
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
-  <div id="loader"><h1>Vishi &amp; Mira I: Hellgate</h1><p>Hellgate açılıyor…</p><div id="bar"><div id="fill"></div></div></div>
-  <button id="fs" type="button" aria-label="Tam ekran oyna"><svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tam ekran oyna</span></button>
+  <div id="loader"><h1>Vishi &amp; Mira I: Hellgate</h1><p>Opening Hellgate…</p><div id="bar"><div id="fill"></div></div></div>
+  <button id="fs" type="button" aria-label="Play full screen"><svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Play full screen</span></button>
   <div id="gate">
-    <button id="gate-go" type="button"><svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tam ekran oyna</button>
-    <p class="port">Oynamak için telefonunu yatay çevir ↻</p>
-    <p class="ios-only">iPhone'da adres çubuğu olmadan oynamak için: tarayıcının <b>Paylaş</b> menüsünden <b>Ana Ekrana Ekle</b>'yi seç ve oyunu oradaki simgeden aç.</p>
-    <button id="gate-skip" class="land" type="button">Tarayıcı çubuğuyla devam et</button>
+    <button id="gate-go" type="button"><svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Play full screen</button>
+    <p class="port">Turn your phone sideways to play ↻</p>
+    <p class="ios-only">To play without the address bar on iPhone: open the browser's <b>Share</b> menu, choose <b>Add to Home Screen</b>, then start the game from its icon.</p>
+    <button id="gate-skip" class="land" type="button">Continue with the browser bar</button>
   </div>
   <div id="error"></div>
   <script>
@@ -116,9 +116,9 @@
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/1b195d0cbf462b831e238285aabdb275.data.unityweb",
+      dataUrl: buildUrl + "/bf67114566e108bbee06b0748abdf356.data.unityweb",
       frameworkUrl: buildUrl + "/6cabc4dc0b71d58936d19e3781f97479.framework.js.unityweb",
-      codeUrl: buildUrl + "/113ecd8d655183e7732913c9a1692d81.wasm.unityweb",
+      codeUrl: buildUrl + "/9ad58f32f4e6886faba612a581c69208.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Vishi _ Mira",
       productName: "Vishi & Mira I: Hellgate",
@@ -132,7 +132,7 @@
     if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
     var script = document.createElement("script");
-    script.src = buildUrl + "/f0c4214f9bdcb5eff8d3dfaf5c275826.loader.js";
+    script.src = buildUrl + "/00e3a4074cf8e3bb60f4ba28e5e7f574.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (p) {
         document.querySelector("#fill").style.width = (100 * p) + "%";
