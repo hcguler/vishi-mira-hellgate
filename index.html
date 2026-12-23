@@ -56,6 +56,20 @@
   </div>
   <div id="error"></div>
   <script>
+// Every sound passes one limiter: a crowded fight adds up to +10 dB, which crackles. It also lifts quiet music by about 5 dB.
+// It sits here because Unity's own mixer effects do not run on the web.
+(() => {
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to instanceof AudioDestinationNode && this !== to.limiter) {
+      if (!to.limiter) connect.call(to.limiter = new DynamicsCompressorNode(to.context, { threshold: -12, knee: 6, ratio: 20, attack: 0.002, release: 0.15 }), to);
+      to = to.limiter;
+    }
+    return connect.call(this, to, ...rest);
+  };
+})();
+</script>
+<script>
     var canvas = document.querySelector("#unity-canvas");
 
     // ---- full screen: browsers only allow it from a tap or click, so rotating the phone shows the panel
@@ -102,9 +116,9 @@
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/307b66931ec94b8b1ebab6ce64f1532f.data.unityweb",
-      frameworkUrl: buildUrl + "/b570ae5c77cc7aac79c5442d008a379d.framework.js.unityweb",
-      codeUrl: buildUrl + "/d9562ec57ad7f133c3c50eb879128363.wasm.unityweb",
+      dataUrl: buildUrl + "/1b195d0cbf462b831e238285aabdb275.data.unityweb",
+      frameworkUrl: buildUrl + "/6cabc4dc0b71d58936d19e3781f97479.framework.js.unityweb",
+      codeUrl: buildUrl + "/113ecd8d655183e7732913c9a1692d81.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Vishi _ Mira",
       productName: "Vishi & Mira I: Hellgate",
@@ -118,7 +132,7 @@
     if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
     var script = document.createElement("script");
-    script.src = buildUrl + "/d133582146d007e20985e631028d468b.loader.js";
+    script.src = buildUrl + "/f0c4214f9bdcb5eff8d3dfaf5c275826.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (p) {
         document.querySelector("#fill").style.width = (100 * p) + "%";
