@@ -116,9 +116,9 @@
     var buildUrl = "Build";
     var config = {
       arguments: [],
-      dataUrl: buildUrl + "/bf67114566e108bbee06b0748abdf356.data.unityweb",
-      frameworkUrl: buildUrl + "/6cabc4dc0b71d58936d19e3781f97479.framework.js.unityweb",
-      codeUrl: buildUrl + "/9ad58f32f4e6886faba612a581c69208.wasm.unityweb",
+      dataUrl: buildUrl + "/aa471e2a078345723c9b374459bbd19d.data.unityweb",
+      frameworkUrl: buildUrl + "/4d3e65a30b712cf13c32df154a4b3a5a.framework.js.unityweb",
+      codeUrl: buildUrl + "/368ae0f13844dc409253d5449d5a48fd.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Vishi _ Mira",
       productName: "Vishi & Mira I: Hellgate",
@@ -132,7 +132,7 @@
     if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
     var script = document.createElement("script");
-    script.src = buildUrl + "/00e3a4074cf8e3bb60f4ba28e5e7f574.loader.js";
+    script.src = buildUrl + "/3cb01ec7628a8c4454732ef0b25d9cfc.loader.js";
     script.onload = function () {
       createUnityInstance(canvas, config, function (p) {
         document.querySelector("#fill").style.width = (100 * p) + "%";
